@@ -74,13 +74,14 @@ class KiteClient:
             True if login successful, False otherwise
         """
         try:
-            # TODO: Implement kiteconnect login
-            # from kiteconnect import KiteConnect
-            # self.client = KiteConnect(api_key=self.api_key)
-            # self.client.set_access_token(self.access_token)
+            from kiteconnect import KiteConnect
+
+            self.client = KiteConnect(api_key=self.api_key)
+            self.client.set_access_token(self.access_token)
+
             # Test the connection
-            # self.client.holdings()
-            # self.authenticated = True
+            self.client.holdings()
+            self.authenticated = True
 
             logger.info("Kite login successful")
             return True
@@ -102,12 +103,9 @@ class KiteClient:
             raise RuntimeError("Not authenticated with Kite")
 
         try:
-            # TODO: Implement holdings fetching
-            # from kiteconnect import KiteConnect
-            # holdings = self.client.holdings()
-            # return holdings
-
-            return []
+            holdings = self.client.holdings()
+            logger.info(f"Retrieved {len(holdings)} holdings from Kite")
+            return holdings
         except Exception as e:
             logger.error(f"Error fetching holdings: {e}")
             return []
@@ -126,14 +124,13 @@ class KiteClient:
             raise RuntimeError("Not authenticated with Kite")
 
         try:
-            # TODO: Implement portfolio value fetching
-            # margins = self.client.margins()
-            # equity = margins.get('equity', {})
+            margins = self.client.margins()
+            equity = margins.get("equity", {})
 
             return {
-                "portfolio_value": 0.0,
-                "cash": 0.0,
-                "buying_power": 0.0,
+                "portfolio_value": float(equity.get("net", 0)),
+                "cash": float(equity.get("cash", 0)),
+                "buying_power": float(equity.get("available", 0)),
             }
         except Exception as e:
             logger.error(f"Error fetching portfolio value: {e}")
@@ -156,11 +153,8 @@ class KiteClient:
             raise RuntimeError("Not authenticated with Kite")
 
         try:
-            # TODO: Implement price fetching
-            # quote = self.client.quote([symbol])
-            # return float(quote[symbol]['last_price'])
-
-            return None
+            quote = self.client.quote([symbol])
+            return float(quote[symbol]["last_price"])
         except Exception as e:
             logger.error(f"Error fetching price for {symbol}: {e}")
             return None
@@ -182,11 +176,8 @@ class KiteClient:
             raise RuntimeError("Not authenticated with Kite")
 
         try:
-            # TODO: Implement quote fetching
-            # quote = self.client.quote([symbol])
-            # return quote.get(symbol)
-
-            return None
+            quote = self.client.quote([symbol])
+            return quote.get(symbol)
         except Exception as e:
             logger.error(f"Error fetching quote for {symbol}: {e}")
             return None

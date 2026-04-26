@@ -30,10 +30,10 @@ class RobinhoodClient:
             True if login successful, False otherwise
         """
         try:
-            # TODO: Implement robin_stocks login
-            # from robin_stocks import robinhood
-            # robinhood.login(self.username, self.password)
-            # self.authenticated = True
+            from robin_stocks import robinhood
+
+            robinhood.login(self.username, self.password)
+            self.authenticated = True
 
             logger.info("Robinhood login successful")
             return True
@@ -55,12 +55,11 @@ class RobinhoodClient:
             raise RuntimeError("Not authenticated with Robinhood")
 
         try:
-            # TODO: Implement holdings fetching
-            # from robin_stocks import robinhood
-            # holdings = robinhood.account.build_holdings()
-            # return holdings
+            from robin_stocks import robinhood
 
-            return []
+            holdings = robinhood.account.build_holdings()
+            logger.info(f"Retrieved {len(holdings)} holdings from Robinhood")
+            return holdings
         except Exception as e:
             logger.error(f"Error fetching holdings: {e}")
             return []
@@ -79,14 +78,14 @@ class RobinhoodClient:
             raise RuntimeError("Not authenticated with Robinhood")
 
         try:
-            # TODO: Implement portfolio value fetching
-            # from robin_stocks import robinhood
-            # account = robinhood.account.get_account()
+            from robin_stocks import robinhood
+
+            account = robinhood.account.get_account()
 
             return {
-                "portfolio_value": 0.0,
-                "cash": 0.0,
-                "buying_power": 0.0,
+                "portfolio_value": float(account.get("portfolio_value", 0)),
+                "cash": float(account.get("cash", 0)),
+                "buying_power": float(account.get("buying_power", 0)),
             }
         except Exception as e:
             logger.error(f"Error fetching portfolio value: {e}")
@@ -109,12 +108,10 @@ class RobinhoodClient:
             raise RuntimeError("Not authenticated with Robinhood")
 
         try:
-            # TODO: Implement price fetching
-            # from robin_stocks import robinhood
-            # quote = robinhood.stocks.get_quotes(symbol)
-            # return float(quote[0]['last_trade_price'])
+            from robin_stocks import robinhood
 
-            return None
+            quote = robinhood.stocks.get_quotes(symbol)
+            return float(quote[0]["last_trade_price"])
         except Exception as e:
             logger.error(f"Error fetching price for {symbol}: {e}")
             return None

@@ -4,9 +4,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import logging
+import sys
+from pathlib import Path
+
+# Add backend directory to path
+sys.path.insert(0, str(Path(__file__).parent))
 
 from config import settings
 from auth import router as auth_router
+from portfolio import router as portfolio_router
 
 # Configure logging
 logging.basicConfig(
@@ -34,6 +40,7 @@ app.add_middleware(
 
 # Include routers
 app.include_router(auth_router)
+app.include_router(portfolio_router)
 
 
 # Health check endpoint
@@ -58,11 +65,6 @@ async def root():
         "openapi": "/openapi.json",
         "kite_login": "/api/auth/kite/login",
     }
-
-
-# TODO: Add portfolio endpoints
-# from portfolio import router as portfolio_router
-# app.include_router(portfolio_router)
 
 
 if __name__ == "__main__":
