@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 import logging
 
 from config import settings
+from auth import router as auth_router
 
 # Configure logging
 logging.basicConfig(
@@ -31,6 +32,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include routers
+app.include_router(auth_router)
+
 
 # Health check endpoint
 @app.get("/health", tags=["Health"])
@@ -52,20 +56,12 @@ async def root():
         "version": "1.0.0",
         "docs": "/docs",
         "openapi": "/openapi.json",
+        "kite_login": "/api/auth/kite/login",
     }
 
 
-# Error handler for 404
-@app.get("/api/auth/health")
-async def auth_health():
-    """Auth module health check"""
-    return {"status": "ready", "module": "authentication"}
-
-
-# Placeholder endpoints (to be implemented)
-# from auth import router as auth_router
+# TODO: Add portfolio endpoints
 # from portfolio import router as portfolio_router
-# app.include_router(auth_router)
 # app.include_router(portfolio_router)
 
 

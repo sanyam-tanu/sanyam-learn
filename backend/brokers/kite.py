@@ -2,6 +2,7 @@
 
 from typing import Dict, List, Any, Optional
 import logging
+import hashlib
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,49 @@ class KiteClient:
         self.access_token = access_token
         self.authenticated = False
         self.client = None
+
+    def get_login_url(self, redirect_uri: str = "http://localhost:8000/api/auth/kite/callback") -> str:
+        """
+        Generate Kite OAuth2 login URL
+
+        Args:
+            redirect_uri: Where to redirect after login
+
+        Returns:
+            Full login URL to visit in browser
+        """
+        login_url = f"https://kite.zerodha.com/connect/login?api_key={self.api_key}&v=3"
+        logger.info(f"Generated Kite login URL")
+        return login_url
+
+    async def exchange_token(self, request_token: str, api_secret: str) -> Optional[Dict[str, Any]]:
+        """
+        Exchange request_token for access_token
+
+        Args:
+            request_token: Token from OAuth2 callback
+            api_secret: API secret from Kite console
+
+        Returns:
+            Session data with access_token, or None if failed
+        """
+        try:
+            from kiteconnect import KiteConnect
+
+            kite = KiteConnect(api_key=self.api_key)
+
+            # Generate checksum: SHA256(api_key + request_token + api_secret)
+            checksum_data = f"{self.api_key}{request_token}{api_secret}"
+            checksum = hashlib.sha256(checksum_data.encode()).hexdigest()
+
+            # Exchange for session
+            session = kite.generate_session(request_token, checksum)
+            logger.info("Token exchange successful")
+            return session
+
+        except Exception as e:
+            logger.error(f"Token exchange failed: {e}")
+            return None
 
     async def login(self) -> bool:
         """
